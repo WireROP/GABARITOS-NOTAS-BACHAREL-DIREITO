@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCC 2026 // Validade Probatória & Viés Algorítmico — Smart Sampa (César Versatti)</title>
+
+  <!-- Google Fonts: Inter, Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06080c',
+            panel: '#0c1018',
+            panelLight: '#121824',
+            cyberCyan: '#00f0ff',
+            cyberCrimson: '#ff2a5f',
+            cyberAmber: '#ffb020',
+            cyberEmerald: '#00ff88',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #06080c;
+      color: #cbd5e1;
+      overflow-x: hidden;
+    }
+
+    /* Subtle tactical dot grid */
+    .cyber-grid {
+      background-image: radial-gradient(rgba(0, 240, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Optional CRT Scanlines overlay */
+    .crt-scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.32) 50%
+      ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+      );
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+
+    /* Custom Range Slider for Threshold Simulator */
+    input[type='range'].cyber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type='range'].cyber-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #ff2a5f 0%, #ffb020 45%, #00f0ff 75%, #00ff88 100%);
+    }
+    input[type='range'].cyber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #06080c;
+      border: 2px solid #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+      margin-top: -6px;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(255, 42, 95, 0.45); }
+      50% { border-color: rgba(255, 42, 95, 0.95); }
+    }
+    .animate-pulse-slow {
+      animation: pulse-border 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+    }
+  </style>
+</head>
+<body class="cyber-grid min-h-screen antialiased selection:bg-cyberCyan selection:text-obsidian">
+
+  <!-- Optional CRT Scanline Layer (toggled by user) -->
+  <div id="crt-overlay" class="fixed inset-0 pointer-events-none z-50 hidden crt-scanlines"></div>
+
+  <!-- Top Forensic Command Bar -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-cyberCyan shadow-[0_0_10px_#00f0ff] shrink-0"></span>
+        <span class="font-mono text-xs sm:text-sm font-semibold tracking-wider text-slate-200 truncate">
+          FORENSIC-INTEL // <span class="text-cyberCyan">TCC-2026</span>
+        </span>
+        <span class="hidden md:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400">
+          CNPJ: 28.714.760/0001-80
+        </span>
+      </div>
+
+      <!-- Quick Section Navigation -->
+      <nav class="hidden xl:flex items-center gap-1 font-mono text-xs text-slate-400">
+        <a href="#sec-01" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">01.BRIEF</a>
+        <a href="#sec-02" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">02.ALGORITMO</a>
+        <a href="#sec-03" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">03.SMART-SAMPA</a>
+        <a href="#sec-04" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">04.INCIDENTES</a>
+        <a href="#sec-05" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">05.STJ/STF</a>
+        <a href="#sec-06" class="px-2.5 py-1.5 rounded hover:text-cyberCyan hover:bg-slate-900/80 transition">06.BALIZAS</a>
+      </nav>
+
+      <!-- Tactical Controls -->
+      <div class="flex items-center gap-2 font-mono text-xs shrink-0 no-print">
+        <button id="toggle-scanline" onclick="toggleScanlines()" class="px-2.5 py-1.5 rounded border border-slate-700 hover:border-cyberCyan text-slate-300 hover:text-cyberCyan transition flex items-center gap-1.5" title="Alternar efeito CRT Scanline">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span>SCANLINE: <strong id="scanline-state" class="text-slate-400">OFF</strong></span>
+        </button>
+
+        <button onclick="openReaderModal()" class="px-2.5 py-1.5 rounded border border-cyberCyan/40 bg-cyberCyan/10 hover:bg-cyberCyan/20 text-cyberCyan transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>TEXTO INTEGRAL</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Tactical HUD Banner -->
+  <section class="relative border-b border-slate-800/90 bg-gradient-to-b from-panel to-obsidian">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <!-- Institutional Metadata Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 font-mono text-xs text-slate-400">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded bg-cyberCyan/10 border border-cyberCyan/30 text-cyberCyan font-semibold">
+            ARTIGO CIENTÍFICO // TCC
+          </span>
+          <span>FACULDADE EDUCAMAIS / FACULDADE INOVAMAIS DE SÃO PAULO</span>
+          <span class="hidden sm:inline text-slate-600">•</span>
+          <span class="hidden sm:inline">PROJETO DE ATIVIDADES INTERDISCIPLINARES</span>
+        </div>
+        <div class="text-slate-400">
+          AUTOR: <strong class="text-white">CÉSAR VERSATTI</strong> | <span class="text-cyberCyan">2026</span>
+        </div>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight max-w-5xl">
+        A VALIDADE PROBATÓRIA E OS RISCOS DE <span class="text-cyberCyan">VIÉS ALGORÍTMICO</span> NO USO DO <span class="text-cyberCrimson">RECONHECIMENTO FACIAL</span> PELA SEGURANÇA PÚBLICA
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-base text-slate-400 max-w-4xl leading-relaxed">
+        Análise forense, constitucional e processual penal sobre a arquitetura de decisão automatizada do <strong class="text-slate-200">Programa Smart Sampa</strong>, a opacidade do <em>threshold</em> administrativo, a cadeia de custódia da prova digital (arts. 158-A a 158-F do CPP) e a aplicação analógica dos precedentes qualificados do <strong class="text-cyberCyan">STJ (Tema 1258)</strong> e do <strong class="text-cyberCyan">STF (Tema 1380)</strong>.
+      </p>
+
+      <!-- 5 Live Forensic Telemetry Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mt-8">
+        <!-- Card 1 -->
+        <div class="p-4 rounded-xl bg-panel/90 border border-slate-800 hover:border-cyberCyan/50 transition">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span>REDE ÓPTICA ATIVA</span>
+            <span class="text-cyberCyan">+87,7%</span>
+          </div>
+          <div class="mt-1.5 font-display text-2xl font-bold text-white">40.000 <span class="text-xs font-mono font-normal text-slate-400">câmeras</span></div>
+          <p class="mt-1 text-[11px] text-slate-400">20 mil próprias + 20 mil privadas (vs. 21.310 em nov/2024)</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="p-4 rounded-xl bg-panel/90 border border-slate-800 hover:border-cyberCyan/50 transition">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span>CUSTO CONTRATUAL</span>
+            <span class="text-cyberAmber">MENSAL</span>
+          </div>
+          <div class="mt-1.5 font-display text-2xl font-bold text-white">R$ 9,8 <span class="text-xs font-mono font-normal text-slate-400">milhões</span></div>
+          <p class="mt-1 text-[11px] text-slate-400">Consórcio Smart City (contrato desde ago/2023)</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="p-4 rounded-xl bg-panel/90 border border-slate-800 hover:border-cyberCyan/50 transition">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span>THRESHOLD (LIMIAR)</span>
+            <span class="text-cyberCyan">UNILATERAL</span>
+          </div>
+          <div class="mt-1.5 font-display text-2xl font-bold text-cyberCyan">90% → 92%</div>
+          <p class="mt-1 text-[11px] text-slate-400">Portaria SMSU 16/2020 e 45/2025 (sem lei formal)</p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="p-4 rounded-xl bg-panel/90 border border-cyberCrimson/40 animate-pulse-slow">
+          <div class="flex items-center justify-between font-mono text-[11px] text-cyberCrimson">
+            <span>CONDUZIDOS POR ERRO</span>
+            <span>ALERTA CRÍTICO</span>
+          </div>
+          <div class="mt-1.5 font-display text-2xl font-bold text-cyberCrimson">59 <span class="text-xs font-mono font-normal text-slate-300">cidadãos</span></div>
+          <p class="mt-1 text-[11px] text-slate-400">23 no 1º ciclo + 36 no 2º ciclo ("inconsistência")</p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="p-4 rounded-xl bg-panel/90 border border-slate-800 hover:border-cyberCrimson/50 transition">
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-400">
+            <span>PRISÕES POR ERRO</span>
+            <span class="text-slate-400">OFICIAL</span>
+          </div>
+          <div class="mt-1.5 font-display text-2xl font-bold text-white">0 <span class="text-xs font-mono font-normal text-slate-400">reconhecidas</span></div>
+          <p class="mt-1 text-[11px] text-slate-400">141 soltos por falha de baixa no BNMP (53 + 88)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 01: RESUMO, PROBLEMA & HIPÓTESE                               -->
+    <!-- ===================================================================== -->
+    <section id="sec-01" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="space-y-3">
+          <div>
+            <span class="font-mono text-xs text-cyberCyan tracking-wider uppercase">// MÓDULO 01 — EXECUTIVE THREAT BRIEF</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Resumo, Problema de Pesquisa & Hipótese</h2>
+          </div>
+
+          <!-- PT-BR / EN Switcher -->
+          <div class="inline-flex rounded-lg bg-panel p-1 border border-slate-800 font-mono text-xs no-print">
+            <button id="btn-lang-pt" onclick="switchAbstractLang('pt')" class="px-3 py-1.5 rounded-md bg-cyberCyan text-obsidian font-semibold transition">PT-BR (RESUMO)</button>
+            <button id="btn-lang-en" onclick="switchAbstractLang('en')" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">EN (ABSTRACT)</button>
+          </div>
+        </div>
+
+        <!-- COPIAR CITAÇÃO ABNT directly BESIDE compact cyber-styled QR Code (~96px x 96px) -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 p-3 rounded-xl bg-panel border border-cyberCyan/30 self-start lg:self-center no-print">
+          <div class="flex flex-col items-start gap-1.5">
+            <button id="btn-copy-abnt" onclick="copyCitation()" class="px-3.5 py-2 rounded-lg bg-panelLight hover:bg-cyberCyan/15 border border-cyberCyan/50 text-cyberCyan font-mono text-xs font-semibold flex items-center gap-1.5 transition">
+              <svg id="copy-icon-default" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <svg id="copy-icon-check" class="w-4 h-4 shrink-0 text-cyberEmerald hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+              <span id="copy-btn-label">COPIAR CITAÇÃO ABNT</span>
+            </button>
+            <div class="flex items-center gap-1.5 font-mono text-[10px] text-slate-400 pl-0.5">
+              <span id="abnt-status-dot" class="w-1.5 h-1.5 rounded-full bg-cyberCyan"></span>
+              <span id="abnt-inline-feedback">ACESSO DIGITAL // TCC 2026</span>
+            </div>
+          </div>
+
+          <!-- Compact Crisp Cyber-Styled SVG QR Code (~96px x 96px) -->
+          <div class="relative shrink-0 p-1.5 rounded-lg bg-[#05070a] border border-cyberCyan/60 shadow-[0_0_16px_rgba(0,240,255,0.18)]" title="Acesso Digital // TCC 2026 — CNPJ: 28.714.760/0001-80">
+            <span class="absolute -top-0.5 -left-0.5 w-2 h-2 border-t-2 border-l-2 border-cyberEmerald"></span>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 border-t-2 border-r-2 border-cyberEmerald"></span>
+            <span class="absolute -bottom-0.5 -left-0.5 w-2 h-2 border-b-2 border-l-2 border-cyberEmerald"></span>
+            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 border-b-2 border-r-2 border-cyberEmerald"></span>
+            <div class="w-24 h-24 bg-white p-1.5 rounded-sm flex items-center justify-center overflow-hidden">
+              <div id="qr-module-01" class="w-full h-full flex items-center justify-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Thesis Callout -->
+      <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-cyberCrimson/15 via-panel to-panel border border-cyberCrimson/40">
+        <div class="flex items-start gap-3.5">
+          <div class="p-2.5 rounded-xl bg-cyberCrimson/20 border border-cyberCrimson/40 text-cyberCrimson shrink-0 mt-0.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-cyberCrimson">TESE CENTRAL & HIPÓTESE TESTÁVEL</span>
+            <p class="mt-1.5 text-base sm:text-lg font-medium text-white leading-relaxed">
+              “O problema central não é a frequência do erro, mas sua <span class="text-cyberCrimson underline decoration-cyberCrimson/60 underline-offset-4">irreversibilidade</span> quando ele ocorre.”
+            </p>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              A utilização do reconhecimento facial pela segurança pública configura arquitetura de decisão automatizada que desloca o ônus da prova ao cidadão, opera com <em>threshold</em> definido administrativamente, não preserva registros auditáveis da cadeia de custódia e não produz responsabilização institucional.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Abstract Content Box -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+          <div id="abstract-pt" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-cyberCyan">RESUMO (PORTUGUÊS)</h3>
+              <span class="font-mono text-[11px] text-slate-500">ABNT NBR 6022:2018</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed text-justify">
+              Este artigo analisa a validade probatória e os riscos de viés algorítmico no uso do reconhecimento facial pela segurança pública brasileira, tomando o Programa Smart Sampa como estudo de caso. A pesquisa adota abordagem qualitativa, método dedutivo e revisão bibliográfica, documental e jurisprudencial, examinando os Relatórios de Transparência do programa, a decisão proferida na Ação Popular nº 1027876-45.2023.8.26.0053, os precedentes qualificados do Superior Tribunal de Justiça (Tema 1258) e do Supremo Tribunal Federal (Tema 1380) e os projetos de lei em tramitação. Os resultados evidenciam que o alerta algorítmico opera como arquitetura de decisão automatizada que desloca o ônus da prova ao cidadão, depende de <em>threshold</em> definido administrativamente, não preserva registros auditáveis da cadeia de custódia e não produz responsabilização institucional. Os dados oficiais registram 59 cidadãos conduzidos a delegacia por inconsistência de reconhecimento, com concentração de abordagens sobre pessoas negras e territórios periféricos. Conclui-se que o problema central não é a frequência do erro, mas sua irreversibilidade, e que a validade probatória do alerta biométrico exige parâmetros normativos de desempenho por grupo demográfico, cadeia de custódia documentada e supervisão humana qualificada.
+            </p>
+            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Reconhecimento facial</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Validade probatória</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Viés algorítmico</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Cadeia de custódia</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Responsabilidade civil do Estado</span>
+            </div>
+          </div>
+
+          <div id="abstract-en" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-cyberCyan">ABSTRACT (ENGLISH)</h3>
+              <span class="font-mono text-[11px] text-slate-500">INTERNATIONAL INDEX</span>
+            </div>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed text-justify">
+              This article analyzes the evidentiary validity and the risks of algorithmic bias in the use of facial recognition by Brazilian public security, taking the Smart Sampa Program as a case study. The research adopts a qualitative approach, a deductive method and a bibliographic, documentary and jurisprudential review, examining the program's Transparency Reports, the decision issued in Ação Popular no. 1027876-45.2023.8.26.0053, the qualified precedents of the Superior Court of Justice (Theme 1258) and of the Federal Supreme Court (Theme 1380) and the bills under consideration. The results show that the algorithmic alert operates as an automated decision architecture that shifts the burden of proof onto the citizen, depends on an administratively defined threshold, does not preserve auditable records of the chain of custody and does not produce institutional accountability. Official data record 59 citizens taken to police stations due to recognition inconsistency, with a concentration of approaches on Black people and peripheral territories. It is concluded that the central problem is not the frequency of error, but its irreversibility, and that the evidentiary validity of the biometric alert requires normative performance parameters by demographic group, a documented chain of custody and qualified human supervision.
+            </p>
+            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2">
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Facial recognition</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Evidentiary validity</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Algorithmic bias</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">Chain of custody</span>
+              <span class="font-mono text-[11px] px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">State liability</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Methodology & Research Problem Matrix -->
+        <div class="p-6 rounded-2xl bg-panel border border-slate-800 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="font-mono text-xs text-cyberAmber font-semibold">PROBLEMA DE PESQUISA</span>
+            <p class="mt-2 text-sm text-slate-200 italic border-l-2 border-cyberAmber pl-3 leading-relaxed">
+              “Em que medida a arquitetura institucional do reconhecimento facial compromete a validade probatória e as garantias processuais penais?”
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <span class="font-mono text-xs text-cyberCyan font-semibold">DESENHO METODOLÓGICO</span>
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2">
+                <span class="text-cyberCyan font-mono">[01]</span>
+                <span><strong>Abordagem & Método:</strong> Qualitativa com método dedutivo (premissas constitucionais → caso particular).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyberCyan font-mono">[02]</span>
+                <span><strong>Corpus Documental:</strong> 1º e 2º Relatórios de Transparência Smart Sampa + Ação Popular nº 1027876-45.2023.8.26.0053.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyberCyan font-mono">[03]</span>
+                <span><strong>Jurisprudência & Leis:</strong> STJ Tema 1258, STF Tema 1380, ADI 6387, PLs 2.338/23, 1.828/23 e 4.356/25.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-cyberCyan font-mono">[04]</span>
+                <span><strong>Normalização:</strong> Manual TCC Inovamais (2026), ABNT NBR 6022:2018 e NBR 6023.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 02: TECHNICAL PIPELINE, OPACITY & ALGORITHMIC BIAS            -->
+    <!-- ===================================================================== -->
+    <section id="sec-02" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="font-mono text-xs text-cyberCyan tracking-wider uppercase">// MÓDULO 02 — ARCHITECTURE, OPACITY & ALGORITHMIC BIAS</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Arquitetura Técnica, Caixa-Preta & Viés Algorítmico</h2>
+      </div>
+
+      <!-- Interactive 4-Stage Pipeline -->
+      <div class="p-6 rounded-2xl bg-panel border border-slate-800 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-lg font-semibold text-white">Pipeline de Reconhecimento Facial (4 Etapas Sucessivas)</h3>
+            <p class="text-xs text-slate-400">Clique em cada estágio para inspecionar o funcionamento matemático e as vulnerabilidades jurídicas.</p>
+          </div>
+          <span class="font-mono text-xs px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyberCyan">SEÇÃO 2.1 DO ARTIGO</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="pipeline-steps">
+          <button onclick="selectPipelineStep(0)" class="pipeline-btn text-left p-4 rounded-xl border border-cyberCyan bg-cyberCyan/10 transition" data-step="0">
+            <div class="font-mono text-xs text-cyberCyan font-bold">ETAPA 01</div>
+            <div class="font-display text-base font-bold text-white mt-1">Detecção Facial</div>
+            <div class="text-xs text-slate-400 mt-1">Localização de rostos no quadro óptico</div>
+          </button>
+
+          <button onclick="selectPipelineStep(1)" class="pipeline-btn text-left p-4 rounded-xl border border-slate-800 bg-panelLight/50 hover:border-slate-600 transition" data-step="1">
+            <div class="font-mono text-xs text-slate-400 font-bold">ETAPA 02</div>
+            <div class="font-display text-base font-bold text-white mt-1">Alinhamento</div>
+            <div class="text-xs text-slate-400 mt-1">Padronização de escala, rotação e ângulo</div>
+          </button>
+
+          <button onclick="selectPipelineStep(2)" class="pipeline-btn text-left p-4 rounded-xl border border-slate-800 bg-panelLight/50 hover:border-slate-600 transition" data-step="2">
+            <div class="font-mono text-xs text-slate-400 font-bold">ETAPA 03</div>
+            <div class="font-display text-base font-bold text-white mt-1">Landmarks & Faceprint</div>
+            <div class="text-xs text-slate-400 mt-1">Vetorização matemática da fisionomia</div>
+          </button>
+
+          <button onclick="selectPipelineStep(3)" class="pipeline-btn text-left p-4 rounded-xl border border-slate-800 bg-panelLight/50 hover:border-slate-600 transition" data-step="3">
+            <div class="font-mono text-xs text-slate-400 font-bold">ETAPA 04</div>
+            <div class="font-display text-base font-bold text-white mt-1">Cotejo & Threshold</div>
+            <div class="text-xs text-slate-400 mt-1">Escore probabilístico vs. limiar administrativo</div>
+          </button>
+        </div>
+
+        <!-- Pipeline Detail Panel -->
+        <div id="pipeline-detail" class="p-4 rounded-xl bg-obsidian/90 border border-slate-800 text-sm text-slate-300 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Threshold Simulator + Gender Shades Table 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Threshold Simulator -->
+        <div class="p-6 rounded-2xl bg-panel border border-slate-800 flex flex-col justify-between space-y-5">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-cyberAmber font-semibold">SIMULADOR DE CALIBRAÇÃO ADMINISTRATIVA</span>
+              <span id="sim-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-cyberCyan/15 text-cyberCyan border border-cyberCyan/40">2º CICLO SMART SAMPA</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">Impacto do <em>Threshold</em> (Limiar de Confiança)</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              No Smart Sampa, o <em>threshold</em> foi fixado unilateralmente em <strong class="text-slate-200">90%</strong> no 1º ciclo e elevado para <strong class="text-cyberCyan">92%</strong> no 2º ciclo (Portaria SMSU 45/2025), sem parâmetro legal nem auditoria demográfica.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-obsidian border border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+              <label for="threshold-range" class="font-mono text-xs text-slate-300">LIMIAR DEFINIDO PELO OPERADOR:</label>
+              <span id="threshold-val" class="font-mono text-2xl font-bold text-cyberCyan">92%</span>
+            </div>
+            <input id="threshold-range" type="range" min="85" max="99" value="92" oninput="updateThresholdSim(this.value)" class="w-full cyber-slider" />
+            <div class="flex justify-between font-mono text-[10px] text-slate-500">
+              <span>85% (Alta permissividade)</span>
+              <span>90% (1º Ciclo)</span>
+              <span>92% (2º Ciclo)</span>
+              <span>99% (Restritivo)</span>
+            </div>
+
+            <div id="sim-explanation" class="pt-3 border-t border-slate-800/80 text-xs text-slate-300 space-y-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Black Box Opacity Box -->
+          <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300 space-y-1.5">
+            <div class="font-mono text-cyberCrimson font-semibold">OPACIDADE ALGORÍTMICA & CAIXA-PRETA (ZANATTA, 2019)</div>
+            <p class="leading-relaxed">
+              O segredo empresarial blinda o código-fonte, os dados de treinamento e os escores intermediários. O alerta transforma a tecnologia em “testemunha algorítmica” ininterrogável, inviabilizando o contraditório (art. 5º, LV, CF/88).
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabela 1: Gender Shades (Buolamwini & Gebru, 2018) -->
+        <div class="p-6 rounded-2xl bg-panel border border-slate-800 flex flex-col justify-between space-y-5">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-cyberCrimson font-semibold">TABELA 1 // DISPARIDADE INTERSECCIONAL</span>
+              <span class="font-mono text-[11px] text-slate-400">SEÇÃO 3.1</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white">Taxas de Erro — <em>Gender Shades</em> (2018)</h3>
+            <p class="text-xs text-slate-400">
+              Buolamwini e Gebru (2018, p. 8-10): disparidade de erro na classificação de gênero por grupo étnico-racial e gênero (diferença de <strong class="text-cyberCrimson">43,3×</strong> entre extremos).
+            </p>
+          </div>
+
+          <!-- Visual Bars for Tabela 1 -->
+          <div class="space-y-4 py-2">
+            <!-- Row 1 -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-200">Homens brancos</span>
+                <span class="text-cyberEmerald font-bold">0,8%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-obsidian overflow-hidden border border-slate-800">
+                <div class="h-full bg-cyberEmerald rounded-full" style="width: 2.3%"></div>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-200">Mulheres brancas</span>
+                <span class="text-cyberCyan font-bold">7,4%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-obsidian overflow-hidden border border-slate-800">
+                <div class="h-full bg-cyberCyan rounded-full" style="width: 21.3%"></div>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-200">Homens negros</span>
+                <span class="text-cyberAmber font-bold">12,0%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-obsidian overflow-hidden border border-slate-800">
+                <div class="h-full bg-cyberAmber rounded-full" style="width: 34.6%"></div>
+              </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-white font-semibold">Mulheres negras</span>
+                <span class="text-cyberCrimson font-bold">34,7%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-obsidian overflow-hidden border border-cyberCrimson/40">
+                <div class="h-full bg-cyberCrimson rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Methodological Note & Doctrine -->
+          <div class="p-3.5 rounded-xl bg-obsidian/90 border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+            <p><strong class="text-slate-200">Ressalva metodológica:</strong> O estudo mediu classificação de gênero e não identificação criminal (transposição analógica), mas comprova que a taxa média oculta a concentração demográfica do erro.</p>
+            <p><strong class="text-slate-200">Convergência doutrinária:</strong> Almeida (2022); Porto & Rolim (2022); Nóbrega & Zaidan (2023); Siqueira, Pinto & Pera Junior (2024) — discriminação estrutural mediada por tecnologia.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 03: SMART SAMPA CASE STUDY & TELEMETRY                        -->
+    <!-- ===================================================================== -->
+    <section id="sec-03" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="font-mono text-xs text-cyberCyan tracking-wider uppercase">// MÓDULO 03 — SMART SAMPA CASE STUDY & TELEMETRY</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Estudo de Caso: Programa Smart Sampa (2023–2026)</h2>
+      </div>
+
+      <!-- Camera Distribution & Racial/Territorial Selectivity -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Regional Distribution (7 cols) -->
+        <div class="lg:col-span-7 p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">Distribuição Regional das 40.000 Câmeras</h3>
+              <p class="text-xs text-slate-400">20.000 câmeras públicas + 20.000 privadas integradas (setembro/2025)</p>
+            </div>
+            <span class="font-mono text-xs text-cyberCyan bg-cyberCyan/10 border border-cyberCyan/30 px-2.5 py-1 rounded">
+              CONSÓRCIO SMART CITY
+            </span>
+          </div>
+
+          <div class="space-y-3 pt-1">
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-1">
+                <span class="text-slate-200">Zona Oeste</span>
+                <span class="text-cyberCyan font-semibold">11.037 (27,6%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-cyberCyan" style="width: 100%"></div></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-1">
+                <span class="text-slate-200">Centro</span>
+                <span class="text-cyberCyan font-semibold">9.376 (23,4%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-cyberCyan/85" style="width: 84.9%"></div></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-1">
+                <span class="text-slate-200">Zona Sul</span>
+                <span class="text-cyberCyan font-semibold">8.308 (20,8%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-cyberCyan/75" style="width: 75.3%"></div></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-1">
+                <span class="text-slate-200">Zona Leste</span>
+                <span class="text-cyberCyan font-semibold">8.159 (20,4%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-cyberCyan/65" style="width: 73.9%"></div></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-mono text-xs mb-1">
+                <span class="text-slate-200">Zona Norte</span>
+                <span class="text-cyberCyan font-semibold">3.120 (7,8%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden"><div class="h-full bg-cyberCyan/50" style="width: 28.3%"></div></div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Empresas do Consórcio Smart City (R$ 9,8 mi/mês):</strong> CLD Construtora, Laços Detentores e Eletrônica Ltda., Flama Serviços Ltda., Camerite Sistemas S.A. e PK9 Tecnologia e Serviços Ltda. Regido pelo POP GCM 16 (Portaria SMSU nº 16/2020, alt. Portaria SMSU nº 45/2025).
+          </div>
+        </div>
+
+        <!-- Racial & Territorial Selectivity (5 cols) -->
+        <div class="lg:col-span-5 p-6 rounded-2xl bg-panel border border-slate-800 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="font-mono text-xs text-cyberCrimson font-semibold">RETROALIMENTAÇÃO DISCRIMINATÓRIA</span>
+            <h3 class="font-display text-lg font-bold text-white mt-0.5">Seletividade Racial & Territorial</h3>
+          </div>
+
+          <div class="space-y-3 text-xs text-slate-300">
+            <div class="p-3 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-cyberAmber font-semibold">PERFIL RACIAL DOS LIBERADOS POR ERRO (1º CICLO)</div>
+              <p class="mt-1">Das <strong>23 pessoas</strong> liberadas por inconsistência facial: <strong>8 pardas</strong>, <strong>2 pretas</strong> e <strong>9 “não consta”</strong> — mais da metade dos registros com dado racial concentra-se em pessoas negras.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-cyberCyan font-semibold">CONCENTRAÇÃO GEOGRÁFICA DAS PRISÕES (2º CICLO)</div>
+              <p class="mt-1"><strong>8º DP (Brás/Belém):</strong> 194 pessoas presas • <strong>2º DP (Bom Retiro):</strong> 117 pessoas presas — territórios de alta densidade e circulação de trabalhadores informais.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-cyberCrimson font-semibold">DESVIO DE FINALIDADE & CADEIA CADASTRAL</div>
+              <p class="mt-1">No 1º ciclo, <strong>94,81%</strong> das prisões em “Outros” decorreram de <strong>dívida de pensão alimentícia</strong>. Além disso, <strong>141 cidadãos</strong> (53 + 88) foram conduzidos por falta de baixa de mandado no <strong>BNMP</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela 2: Interactive Comparison Table -->
+      <div class="p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-xs text-cyberCyan font-semibold">TABELA 2 // RELATÓRIOS OFICIAIS DE TRANSPARÊNCIA</span>
+            <h3 class="font-display text-lg font-bold text-white">Comparativo dos Ciclos do Programa Smart Sampa</h3>
+          </div>
+
+          <!-- Cycle Filter Buttons -->
+          <div class="inline-flex rounded-lg bg-obsidian p-1 border border-slate-800 font-mono text-xs no-print">
+            <button onclick="filterTableCycle('all')" id="filter-all" class="px-3 py-1.5 rounded bg-cyberCyan text-obsidian font-semibold transition">AMBOS + TOTAL</button>
+            <button onclick="filterTableCycle('c1')" id="filter-c1" class="px-3 py-1.5 rounded text-slate-400 hover:text-white transition">1º CICLO</button>
+            <button onclick="filterTableCycle('c2')" id="filter-c2" class="px-3 py-1.5 rounded text-slate-400 hover:text-white transition">2º CICLO</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 font-mono text-[11px] uppercase text-slate-400 bg-obsidian/70">
+                <th class="py-3 px-4">Indicador Oficial</th>
+                <th class="py-3 px-4 col-c1">1º Ciclo (21/11/24 a 21/05/25)</th>
+                <th class="py-3 px-4 col-c2">2º Ciclo (22/05/25 a 22/11/25)</th>
+                <th class="py-3 px-4 col-tot text-cyberCyan">Consolidado</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-300">
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 font-medium text-white">Pessoas abordadas</td>
+                <td class="py-3 px-4 font-mono col-c1">1.246</td>
+                <td class="py-3 px-4 font-mono col-c2">1.334</td>
+                <td class="py-3 px-4 font-mono font-bold text-white col-tot">2.580</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 font-medium text-white">Conduzidas ao DP e presas</td>
+                <td class="py-3 px-4 font-mono col-c1">1.153</td>
+                <td class="py-3 px-4 font-mono col-c2">1.198</td>
+                <td class="py-3 px-4 font-mono font-bold text-white col-tot">2.351</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 font-medium text-slate-300">Presas por inconsistência de reconhecimento facial</td>
+                <td class="py-3 px-4 font-mono col-c1">0</td>
+                <td class="py-3 px-4 font-mono col-c2">0</td>
+                <td class="py-3 px-4 font-mono text-slate-400 col-tot">0</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 font-medium text-slate-300">Abordadas e liberadas no local</td>
+                <td class="py-3 px-4 font-mono col-c1">11</td>
+                <td class="py-3 px-4 font-mono col-c2">7</td>
+                <td class="py-3 px-4 font-mono col-tot">18</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 font-medium text-white">Conduzidas ao DP e liberadas (total)</td>
+                <td class="py-3 px-4 font-mono col-c1">82</td>
+                <td class="py-3 px-4 font-mono col-c2">129</td>
+                <td class="py-3 px-4 font-mono font-bold text-cyberAmber col-tot">211</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 pl-7 text-slate-400">↳ Liberadas por falta de baixa de mandado no BNMP</td>
+                <td class="py-3 px-4 font-mono text-cyberAmber col-c1">53</td>
+                <td class="py-3 px-4 font-mono text-cyberAmber col-c2">88</td>
+                <td class="py-3 px-4 font-mono font-bold text-cyberAmber col-tot">141</td>
+              </tr>
+              <tr class="hover:bg-slate-900/50">
+                <td class="py-3 px-4 pl-7 text-slate-400">↳ Liberadas por inconsistência cadastral</td>
+                <td class="py-3 px-4 font-mono col-c1">6</td>
+                <td class="py-3 px-4 font-mono col-c2">5</td>
+                <td class="py-3 px-4 font-mono col-tot">11</td>
+              </tr>
+              <tr class="bg-cyberCrimson/10 hover:bg-cyberCrimson/15">
+                <td class="py-3 px-4 pl-7 font-semibold text-cyberCrimson">↳ Liberadas por inconsistência no reconhecimento facial (Falso Positivo)</td>
+                <td class="py-3 px-4 font-mono font-bold text-cyberCrimson col-c1">23</td>
+                <td class="py-3 px-4 font-mono font-bold text-cyberCrimson col-c2">36</td>
+                <td class="py-3 px-4 font-mono font-bold text-cyberCrimson col-tot">59</td>
+              </tr>
+              <tr class="bg-obsidian/60">
+                <td class="py-3 px-4 font-mono text-xs text-cyberCyan">Câmeras ativas / Threshold</td>
+                <td class="py-3 px-4 font-mono text-xs text-cyberCyan col-c1">21.310 (90%)</td>
+                <td class="py-3 px-4 font-mono text-xs text-cyberCyan col-c2">40.000 (92%)</td>
+                <td class="py-3 px-4 font-mono text-xs text-cyberCyan col-tot">+87,7% / +2 p.p.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500 font-mono">
+          Fonte: Elaborado pelo autor (2026), com base em São Paulo (2025a) e São Paulo (2025b). Nota técnica: LAPIN; Instituto de Referência Negra Peregum; Rede Liberdade (2026) — eufemismo administrativo “inconsistência” para evitar o termo “falso positivo”.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 04: DOCUMENTED FAILURE CASES & AÇÃO POPULAR                   -->
+    <!-- ===================================================================== -->
+    <section id="sec-04" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="font-mono text-xs text-cyberCrimson tracking-wider uppercase">// MÓDULO 04 — FORENSIC INCIDENT LOGS & JUDICIAL CONTROL</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Casos Documentados de Falha & Ação Popular</h2>
+      </div>
+
+      <!-- 3 Forensic Case Dossiers -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Case 1 -->
+        <article class="p-6 rounded-2xl bg-panel border border-slate-800 hover:border-cyberCrimson/60 transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="px-2 py-0.5 rounded bg-cyberCrimson/15 text-cyberCrimson border border-cyberCrimson/30 font-bold">INCIDENTE #01</span>
+              <span class="text-slate-400">20/12/2024</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">Francisco Ferreira da Silva</h3>
+            <p class="font-mono text-xs text-cyberAmber">80 anos • Aposentado negro • Jardineiro voluntário (UBS Jardim Dom Angélico — Cidade Tiradentes)</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Abordado pela GCM e mantido sob custódia por cerca de <strong>10 horas</strong> após alerta biométrico que o confundiu com um <strong>estuprador foragido branco</strong>.
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-xs text-slate-400">
+            <strong class="text-cyberCrimson">Diagnóstico Jurídico:</strong> A SMSU negou falha do algoritmo e atribuiu a custódia à suposta dificuldade de confirmação documental no local, invertendo o ônus da prova contra o cidadão (Araújo; Vespa, 2025).
+          </div>
+        </article>
+
+        <!-- Case 2 -->
+        <article class="p-6 rounded-2xl bg-panel border border-slate-800 hover:border-cyberCrimson/60 transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="px-2 py-0.5 rounded bg-cyberCrimson/15 text-cyberCrimson border border-cyberCrimson/30 font-bold">INCIDENTE #02</span>
+              <span class="text-slate-400">4 PRISÕES / 7 MESES</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">Ailton Alves de Sousa</h3>
+            <p class="font-mono text-xs text-cyberAmber">41 anos • Coordenador de DP • Morador de Heliópolis</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Detido <strong>quatro vezes em sete meses</strong> como suposto foragido homicida de Mato Grosso, apesar das divergências de grafia do sobrenome (<strong>Sousa/Souza</strong>), idade (<strong>12 anos de diferença</strong>) e filiação.
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-xs text-slate-400">
+            <strong class="text-cyberCrimson">Quebra da Cadeia de Custódia:</strong> Como o mandado original não possuía foto, a foto de Ailton foi inserida indevidamente na base e mantida ativa após a soltura, violando os arts. 158-A a 158-F do CPP (Souza; Silva, 2026).
+          </div>
+        </article>
+
+        <!-- Case 3 -->
+        <article class="p-6 rounded-2xl bg-panel border border-slate-800 hover:border-cyberCrimson/60 transition flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="px-2 py-0.5 rounded bg-cyberCrimson/15 text-cyberCrimson border border-cyberCrimson/30 font-bold">INCIDENTE #03</span>
+              <span class="text-slate-400">15/01/2026</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white">Janaína Reis Miron</h3>
+            <p class="font-mono text-xs text-cyberAmber">Advogada • Irmã do prefeito de São Paulo • Zona Sul</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Detida na Zona Sul após alerta do sistema em razão de mandados em aberto cujas penas eram de <strong>regime aberto</strong>, sendo liberada em audiência de custódia no dia seguinte.
+            </p>
+          </div>
+          <div class="p-3 rounded-xl bg-obsidian border border-slate-800 text-xs text-slate-400">
+            <strong class="text-cyberCrimson">Falha Procedimental Estrutural:</strong> Evidencia que a arquitetura do sistema dispara alertas automáticos de captura sem filtrar o regime prisional no BNMP (G1, 2026a; G1, 2026b).
+          </div>
+        </article>
+      </div>
+
+      <!-- Ação Popular Highlight -->
+      <div class="p-6 rounded-2xl bg-gradient-to-r from-panel via-panelLight to-panel border border-cyberCyan/35 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-4xl">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="px-2.5 py-0.5 rounded bg-cyberCyan/15 text-cyberCyan border border-cyberCyan/40 font-bold">CONTROLE JUDICIAL PRÉVIO</span>
+            <span class="text-slate-300">AÇÃO POPULAR Nº 1027876-45.2023.8.26.0053</span>
+            <span class="text-slate-500">•</span>
+            <span class="text-slate-400">3ª Vara da Fazenda Pública de SP (Juiz Luis Manuel Fonseca Pires)</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Em <strong>18/05/2023</strong>, a Justiça suspendeu provisoriamente o pregão do Smart Sampa diante do risco de discriminação estrutural e violação à LGPD (art. 2º, I, IV e VII) e à CF/88 (art. 5º), exigindo regulação e estudos prévios. Ainda assim, o contrato foi firmado em <strong>agosto de 2023</strong> sem que a lacuna normativa fosse suprida.
+          </p>
+        </div>
+        <div class="shrink-0 font-mono text-xs px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-center">
+          <div class="text-slate-400">STATUS NORMATIVO</div>
+          <div class="text-cyberAmber font-bold mt-1">LACUNA PERSISTENTE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 05: CONSTITUTIONAL MATRIX & STJ/STF PRECEDENTS                -->
+    <!-- ===================================================================== -->
+    <section id="sec-05" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="font-mono text-xs text-cyberCyan tracking-wider uppercase">// MÓDULO 05 — CONSTITUTIONAL & JURISPRUDENTIAL MATRIX</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Marco Constitucional, Cadeia de Custódia & STJ / STF</h2>
+      </div>
+
+      <!-- Constitutional & Procedural Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-panel border border-slate-800 space-y-2">
+          <span class="font-mono text-xs text-cyberCyan font-bold">CF/88 — ART. 1º, III & ART. 5º</span>
+          <h3 class="font-display text-base font-bold text-white">Garantias Processuais</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Dignidade humana, devido processo legal (LIV), contraditório e ampla defesa (LV), vedação de provas ilícitas (LVI) e presunção de inocência (LVII). Não há “exceção de eficiência” constitucional (Mendes; Branco, 2022).
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-panel border border-slate-800 space-y-2">
+          <span class="font-mono text-xs text-cyberCyan font-bold">CPP — ART. 226 & ARTS. 158-A–F</span>
+          <h3 class="font-display text-base font-bold text-white">Prova Digital & Custódia</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            O alerta facial subverte o alinhamento do art. 226 e viola a cadeia de custódia (Lei 13.964/2019), pois descarta o escore, a versão do algoritmo e a base comparada (art. 157 CPP; Lopes Júnior, 2022; Pacelli, 2023).
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-panel border border-slate-800 space-y-2">
+          <span class="font-mono text-xs text-cyberCyan font-bold">LGPD ART. 4º, III & EC 115/2022</span>
+          <h3 class="font-display text-base font-bold text-white">Proteção de Dados</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            O art. 4º, § 1º exige lei específica para segurança pública (ainda inexistente). A EC 115/2022 (art. 5º, LXXIX) elevou a proteção de dados a direito fundamental, impondo finalidade e proporcionalidade (Doneda, 2019).
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-panel border border-slate-800 space-y-2">
+          <span class="font-mono text-xs text-cyberCyan font-bold">CF/88 ART. 37, § 6º & CDC ART. 6º</span>
+          <h3 class="font-display text-base font-bold text-white">Responsabilidade Objetiva</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            O Estado responde objetivamente por danos de falso positivo, sem excludente por automação. Pela hipossuficiência diante da caixa-preta, aplica-se analogicamente a inversão do ônus da prova (art. 6º, VIII, CDC).
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive STJ Tema 1258 (6 Theses) + STF Tema 1380 & ADI 6387 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- STJ Tema 1258 Explorer (8 cols) -->
+        <div class="lg:col-span-8 p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs text-cyberCyan font-semibold">PRECEDENTE QUALIFICADO // TRANSPOSTO POR ANALOGIA</span>
+              <h3 class="font-display text-xl font-bold text-white">STJ — Tema Repetitivo 1258 (6 Teses Vinculantes)</h3>
+              <p class="text-xs text-slate-400">REsps 1.953.602/SP, 1.986.619/SP, 1.987.628/SP e 1.987.651/RS (Rel. Min. Reynaldo Soares da Fonseca, 3ª Seção, j. 11/06/2025, trânsito em 03/09/2025) + HC 598.886/SC.</p>
+            </div>
+          </div>
+
+          <!-- Thesis Selector Tabs -->
+          <div class="flex flex-wrap gap-2 no-print" id="tese-tabs">
+            <button onclick="selectTese(0)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-cyberCyan text-obsidian transition" data-tese="0">TESE 1</button>
+            <button onclick="selectTese(1)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition" data-tese="1">TESE 2</button>
+            <button onclick="selectTese(2)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition" data-tese="2">TESE 3</button>
+            <button onclick="selectTese(3)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition" data-tese="3">TESE 4</button>
+            <button onclick="selectTese(4)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition" data-tese="4">TESE 5</button>
+            <button onclick="selectTese(5)" class="tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition" data-tese="5">TESE 6</button>
+          </div>
+
+          <div id="tese-display" class="p-4 rounded-xl bg-obsidian border border-slate-800 space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- STF Precedents (4 cols) -->
+        <div class="lg:col-span-4 p-6 rounded-2xl bg-panel border border-slate-800 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <span class="font-mono text-xs text-cyberAmber font-semibold">SUPREMO TRIBUNAL FEDERAL</span>
+            <h3 class="font-display text-lg font-bold text-white">STF — Tema 1380 & ADI 6387</h3>
+
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800 space-y-1">
+              <div class="font-mono text-xs text-cyberCyan font-bold">TEMA 1380 (ARE 1.467.470)</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Repercussão geral reconhecida em 01/03/2025 (acórdão 06/03/2025) sobre a validade constitucional do reconhecimento em desconformidade com o art. 226 do CPP à luz do art. 5º, XLVI, LVI e LVII, CF/88.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800 space-y-1">
+              <div class="font-mono text-xs text-cyberCyan font-bold">ADI 6387 (REL. MIN. ROSA WEBER)</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Suspendeu a MP 954/2020 (compartilhamento massivo de dados telefônicos com o IBGE), fixando parâmetro constitucional de autodeterminação informativa e proporcionalidade contra vigilância desproporcional.
+              </p>
+            </div>
+          </div>
+
+          <div class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-3">
+            SÍNTESE: O alerta algorítmico equivale a reconhecimento fotográfico informal sem alinhamento nem termo.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 06: COMPARATIVE LAW, BILLS, 7 BENCHMARKS & REFERENCES         -->
+    <!-- ===================================================================== -->
+    <section id="sec-06" class="scroll-mt-24 space-y-6">
+      <div class="border-b border-slate-800 pb-4">
+        <span class="font-mono text-xs text-cyberCyan tracking-wider uppercase">// MÓDULO 06 — LEGISLATIVE ROADMAP & NORMATIVE BENCHMARKS</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Direito Comparado, Projetos de Lei & As 7 Balizas Normativas</h2>
+      </div>
+
+      <!-- Comparative Law & Brazilian Bills -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Comparative Law -->
+        <div class="p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-white">Direito Comparado (Seção 3.3)</h3>
+            <span class="font-mono text-xs text-slate-400">3 MODELOS GLOBAIS</span>
+          </div>
+          <div class="space-y-3 text-xs text-slate-300">
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-cyberCyan font-bold">UNIÃO EUROPEIA — EU AI ACT (REG. 2024/1689)</div>
+              <p class="mt-1 leading-relaxed">Classifica a identificação biométrica remota em espaços públicos como <strong>alto risco</strong> e a proíbe como regra geral, admitindo exceções exaustivas (vítimas, terrorismo, delitos graves) com autorização judicial/administrativa independente.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-cyberAmber font-bold">CHINA — PIPL (2021)</div>
+              <p class="mt-1 leading-relaxed">A <em>Personal Information Protection Law</em> impôs limites ao processamento de dados biométricos como categoria de informação sensível, ainda que sob regime estatal distinto.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="font-mono text-slate-200 font-bold">ESTADOS UNIDOS — FRAGMENTAÇÃO (BIPA 2008 / MORATÓRIAS)</div>
+              <p class="mt-1 leading-relaxed">A <em>Biometric Information Privacy Act</em> (Illinois, 2008) garante ação privada por coleta sem consentimento, coexistindo com moratórias municipais (ex.: San Francisco) e expansão policial em outros estados.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brazilian Legislative Tracker -->
+        <div class="p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-white">Quadro Legislativo Brasileiro (Seção 3.4)</h3>
+            <span class="font-mono text-xs text-cyberCrimson">DÉFICIT DE EQUIDADE</span>
+          </div>
+          <div class="space-y-3 text-xs text-slate-300">
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="flex justify-between font-mono font-bold text-cyberCyan">
+                <span>PL Nº 2.338/2023 (MARCO LEGAL DA IA)</span>
+                <span>SENADO → CÂMARA</span>
+              </div>
+              <p class="mt-1 leading-relaxed">Aprovado no Senado (10/12/2024) e remetido à Câmara (17/03/2025). Classifica sistemas de identificação biométrica remota como de alto risco, sujeitando-os a avaliação de impacto.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="flex justify-between font-mono font-bold text-cyberCyan">
+                <span>PL Nº 1.828/2023 (TRANSPORTE & VIAS)</span>
+                <span>CÂMARA → SENADO</span>
+              </div>
+              <p class="mt-1 leading-relaxed">Aprovado na Câmara (12/08/2026). Exige validação humana prévia, tecnologias certificadas de “neutralidade racial” e fiscalização da ANPD, mas <strong>não fixa métrica numérica</strong> de verificação.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cyberCrimson/10 border border-cyberCrimson/40">
+              <div class="flex justify-between font-mono font-bold text-cyberCrimson">
+                <span>PL Nº 4.356/2025 (IA NO SUSP)</span>
+                <span>ALERTA CRÍTICO</span>
+              </div>
+              <p class="mt-1 leading-relaxed">Aprovado na Comissão de Ciência e Tecnologia (20/08/2026), mas o substitutivo <strong>removeu as metas originais de precisão mínima de 95% e diferença máxima de 5%</strong> entre grupos demográficos, além de retirar a vedação ao Fundo Nacional de Segurança Pública.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Audit Checklist: 7 Normative Benchmarks (Section 5.2) -->
+      <div class="p-6 rounded-2xl bg-panel border border-cyberCyan/35 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-xs text-cyberCyan font-semibold">PROPOSTA REGULATÓRIA (SEÇÃO 5.2) // CHECKLIST INTERATIVO</span>
+            <h3 class="font-display text-xl font-bold text-white">As 7 Balizas para Validade Probatória no Processo Penal</h3>
+            <p class="text-xs text-slate-400">Marque os requisitos abaixo para simular o índice de conformidade constitucional de um sistema de reconhecimento facial.</p>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-obsidian border border-slate-700 font-mono text-right shrink-0">
+            <div class="text-[10px] text-slate-400">CONFORMIDADE DO SISTEMA</div>
+            <div id="compliance-score" class="text-lg font-bold text-cyberCrimson">0 / 7 (INVÁLIDO)</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="benchmarks-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Searchable ABNT References -->
+      <div class="p-6 rounded-2xl bg-panel border border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono text-xs text-cyberCyan font-semibold">REFERÊNCIAS BIBLIOGRÁFICAS (ABNT NBR 6023)</span>
+            <h3 class="font-display text-lg font-bold text-white">Base Doutrinária, Normativa e Jurisprudencial (33 Fontes)</h3>
+          </div>
+          <input id="ref-search" type="text" oninput="filterReferences(this.value)" placeholder="Filtrar autor, lei, STJ, STF, Smart Sampa..." class="w-full sm:w-72 px-3.5 py-2 rounded-lg bg-obsidian border border-slate-700 focus:border-cyberCyan focus:outline-none font-mono text-xs text-slate-200 placeholder-slate-500 no-print" />
+        </div>
+
+        <div id="references-container" class="max-h-72 overflow-y-auto pr-2 space-y-2.5 text-xs text-slate-300 leading-relaxed">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ANEXO I: AI Transparency Declaration + Synced Compact QR Code -->
+      <div class="p-5 rounded-2xl bg-obsidian border border-slate-800 text-xs text-slate-400">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="font-mono text-cyberCyan font-semibold">ANEXO I — DECLARAÇÃO E CIÊNCIA DE INTELIGÊNCIA ARTIFICIAL</div>
+            <p class="leading-relaxed">
+              Declara-se e dá-se ciência, para fins meramente informativos e de transparência acadêmica no âmbito da obra <em>A Validade Probatória e os Riscos de Viés Algorítmico no Uso do Reconhecimento Facial pela Segurança Pública</em>, que recursos de Inteligência Artificial foram empregados de modo auxiliar para orientar a organização estrutural, sintetizar o conteúdo da obra inicial e apoiar a adequação às normas técnicas exigidas pela instituição de ensino, permanecendo o conteúdo acadêmico, jurídico e argumentativo sob responsabilidade integral de sua produção e revisão, sem que o emprego meramente instrumental dessas ferramentas constitua garantia de resultado, parecer técnico ou assunção de responsabilidade civil, administrativa ou penal por terceiros ou provedores tecnológicos.
+            </p>
+          </div>
+
+          <!-- Synced Digital Access QR Block (Anexo I - Page 20) -->
+          <div class="shrink-0 flex items-center gap-3.5 p-3 rounded-xl bg-[#07090e] border border-cyberCyan/35 self-start md:self-center">
+            <div class="relative p-1.5 rounded-lg bg-[#05070a] border border-cyberCyan/60 shadow-[0_0_16px_rgba(0,240,255,0.18)]">
+              <span class="absolute -top-0.5 -left-0.5 w-2 h-2 border-t-2 border-l-2 border-cyberEmerald"></span>
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 border-t-2 border-r-2 border-cyberEmerald"></span>
+              <span class="absolute -bottom-0.5 -left-0.5 w-2 h-2 border-b-2 border-l-2 border-cyberEmerald"></span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 border-b-2 border-r-2 border-cyberEmerald"></span>
+              <div class="w-24 h-24 bg-white p-1.5 rounded-sm flex items-center justify-center overflow-hidden">
+                <div id="qr-anexo-01" class="w-full h-full flex items-center justify-center"></div>
+              </div>
+            </div>
+            <div class="font-mono text-[11px] space-y-1">
+              <div class="text-cyberCyan font-bold">ACESSO DIGITAL // TCC 2026</div>
+              <div class="text-slate-300">MATERIAL DE ENSAIO E APRESENTAÇÃO</div>
+              <div class="text-slate-500">CNPJ: 28.714.760/0001-80</div>
+              <button onclick="copyCitation()" class="mt-1 px-2.5 py-1 rounded bg-cyberCyan/15 hover:bg-cyberCyan/25 border border-cyberCyan/40 text-cyberCyan text-[10px] font-semibold transition no-print">
+                [COPIAR CITAÇÃO ABNT]
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Text TCC Reader Modal -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-panel border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-obsidian">
+        <div class="font-mono text-xs text-cyberCyan font-bold">LEITOR INTEGRAL // ARTIGO CIENTÍFICO TCC (CÉSAR VERSATTI, 2026)</div>
+        <button onclick="closeReaderModal()" class="px-3 py-1 rounded bg-slate-800 hover:bg-cyberCrimson/20 hover:text-cyberCrimson text-slate-300 font-mono text-xs transition">
+          FECHAR [ESC]
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">1. Introdução</h3>
+          <p class="mt-1">A incorporação de sistemas de reconhecimento facial pela segurança pública brasileira consolidou-se, entre 2024 e 2026, como uma das mais expressivas apostas tecnológicas dos poderes públicos. O Programa Smart Sampa, operado pela Prefeitura do Município de São Paulo desde 2023, inicialmente com 200 câmeras na região central, alcançou 40 mil câmeras em setembro de 2025, o que representa crescimento de 87,7% sobre as 21.310 câmeras registradas em novembro de 2024, com custo mensal de R$ 9,8 milhões e execução sob contrato do Consórcio Smart City.</p>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">2. Referencial Teórico</h3>
+          <p class="mt-1">Os sistemas operam em quatro etapas: detecção, alinhamento, extração de landmarks/faceprint e cotejo estatístico com threshold administrativo (90% no 1º ciclo e 92% no 2º). Vieses algorítmicos (Almeida, 2022; Porto & Rolim, 2022) e opacidade de caixa-preta (Zanatta, 2019) tensionam o art. 5º da CF/88, o art. 226 do CPP, a jurisprudência do STJ (HC 598.886/SC e Tema 1258) e do STF (Tema 1380 e ADI 6387), bem como a LGPD (art. 4º, III e EC 115/2022).</p>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">3 & 4. Desenvolvimento & Estudo de Caso Smart Sampa</h3>
+          <p class="mt-1">Os dois ciclos oficiais registram 2.580 abordagens, 2.351 prisões e 211 liberações em delegacia — sendo 141 por falta de baixa de mandado no BNMP e 59 por “inconsistência no reconhecimento facial” (23 no 1º ciclo e 36 no 2º ciclo). Os casos de Francisco Ferreira da Silva (idoso negro de 80 anos detido por ~10h), Ailton Alves de Sousa (detido 4 vezes em 7 meses por inserção indevida de foto na base) e Janaína Reis Miron (detida com mandados em regime aberto) ilustram a falha sistêmica.</p>
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">5 & 6. Discussão Crítica & Considerações Finais</h3>
+          <p class="mt-1">O Brasil caminha para aprovar regras de supervisão humana sem regras de mensuração de equidade (como ocorreu com a remoção das metas de 95% de precisão e 5% de diferença demográfica no substitutivo do PL 4.356/2025). Conclui-se pela necessidade de marco legal específico, parâmetros numéricos auditáveis por grupo demográfico, cadeia de custódia documentada (arts. 158-A a 158-F do CPP) e supervisão humana qualificada.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-panel border border-cyberCyan text-cyberCyan font-mono text-xs shadow-lg shadow-cyberCyan/20">
+    Citação ABNT copiada para a área de transferência!
+  </div>
+
+  <!-- Interactive Application Logic -->
+  <script>
+    // 1. Scanline Toggle
+    function toggleScanlines() {
+      const overlay = document.getElementById('crt-overlay');
+      const stateLabel = document.getElementById('scanline-state');
+      const isHidden = overlay.classList.contains('hidden');
+      if (isHidden) {
+        overlay.classList.remove('hidden');
+        stateLabel.textContent = 'ON';
+        stateLabel.className = 'text-cyberCyan';
+      } else {
+        overlay.classList.add('hidden');
+        stateLabel.textContent = 'OFF';
+        stateLabel.className = 'text-slate-400';
+      }
+    }
+
+    // 2. Abstract Language Switcher
+    function switchAbstractLang(lang) {
+      const ptBlock = document.getElementById('abstract-pt');
+      const enBlock = document.getElementById('abstract-en');
+      const btnPt = document.getElementById('btn-lang-pt');
+      const btnEn = document.getElementById('btn-lang-en');
+
+      if (lang === 'pt') {
+        ptBlock.classList.remove('hidden');
+        enBlock.classList.add('hidden');
+        btnPt.className = 'px-3 py-1.5 rounded-md bg-cyberCyan text-obsidian font-semibold transition';
+        btnEn.className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      } else {
+        enBlock.classList.remove('hidden');
+        ptBlock.classList.add('hidden');
+        btnEn.className = 'px-3 py-1.5 rounded-md bg-cyberCyan text-obsidian font-semibold transition';
+        btnPt.className = 'px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+      }
+    }
+
+    // 3. Copy ABNT Citation (using document.execCommand fallback for iframe safety + inline confirmation beside QR)
+    function copyCitation() {
+      const citation = 'VERSATTI, César. A validade probatória e os riscos de viés algorítmico no uso do reconhecimento facial pela segurança pública. 2026. Artigo Científico (Trabalho de Conclusão de Curso) – Faculdade Educamais / Faculdade Inovamais de São Paulo, São Paulo, 2026.';
+      const textarea = document.createElement('textarea');
+      textarea.value = citation;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Citação ABNT (NBR 6023) copiada!');
+
+        // Inline visual confirmation beside QR Code
+        const btnLabel = document.getElementById('copy-btn-label');
+        const iconDefault = document.getElementById('copy-icon-default');
+        const iconCheck = document.getElementById('copy-icon-check');
+        const inlineFeedback = document.getElementById('abnt-inline-feedback');
+        const statusDot = document.getElementById('abnt-status-dot');
+
+        if (btnLabel && iconDefault && iconCheck && inlineFeedback && statusDot) {
+          btnLabel.textContent = 'CITAÇÃO COPIADA!';
+          iconDefault.classList.add('hidden');
+          iconCheck.classList.remove('hidden');
+          inlineFeedback.textContent = 'COPIADO PARA ÁREA DE TRANSFERÊNCIA';
+          inlineFeedback.classList.add('text-cyberEmerald');
+          statusDot.classList.remove('bg-cyberCyan');
+          statusDot.classList.add('bg-cyberEmerald');
+
+          setTimeout(() => {
+            btnLabel.textContent = 'COPIAR CITAÇÃO ABNT';
+            iconCheck.classList.add('hidden');
+            iconDefault.classList.remove('hidden');
+            inlineFeedback.textContent = 'ACESSO DIGITAL // TCC 2026';
+            inlineFeedback.classList.remove('text-cyberEmerald');
+            statusDot.classList.remove('bg-cyberEmerald');
+            statusDot.classList.add('bg-cyberCyan');
+          }, 2600);
+        }
+      } catch (e) {
+        showToast('Erro ao copiar citação.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 4. Compact Crisp Cyber-Styled SVG QR Code Renderer (Synced across Module 01 & Anexo I)
+    // Exact 29x29 Version 3 QR Matrix transcribed from qr-code.svg (finder, timing & alignment verified)
+    const TCC_QR_MATRIX_29X29 = [
+      '11111110100101110111001111111',
+      '10000010100101101001101000001',
+      '10111010010100100001001011101',
+      '10111010001110100010101011101',
+      '10111010011101000111101011101',
+      '10000010011010010011101000001',
+      '11111110101010101010101111111',
+      '00000000101110101111100000000',
+      '10001011010011000101011010010',
+      '10011100100001101100110001001',
+      '10111010101100011000111000010',
+      '10100100101100110101001110001',
+      '10101111111010001000011111100',
+      '01010100100001010111111001101',
+      '01100011111010110010111011011',
+      '11110101101010011110101111011',
+      '01001110001101001101110110001',
+      '01000100111011110011000111110',
+      '00111110000000111101111100011',
+      '10000001001110101100010111111',
+      '00101011000111111111111110001',
+      '00000000111100110110100010101',
+      '11111110010010110010101010111',
+      '10000010100111111100100000110',
+      '10111010010011110110101010100',
+      '10111010011000001101111111101',
+      '10111010001101110100000011100',
+      '10000010001010000100101000100',
+      '11111110001110111011101011001'
+    ];
+
+    function renderCyberQrCode(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const size = TCC_QR_MATRIX_29X29.length;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        const row = TCC_QR_MATRIX_29X29[r];
+        for (let c = 0; c < size; c++) {
+          if (row[c] === '1') {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#000000"/>`;
+          }
+        }
+      }
+      container.innerHTML = `
+        <svg viewBox="-2 -2 ${size + 4} ${size + 4}" shape-rendering="crispEdges" class="w-full h-full block" role="img" aria-label="QR Code Acesso Digital TCC 2026">
+          <rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#ffffff"/>
+          ${rects}
+        </svg>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCyberQrCode('qr-module-01');
+      renderCyberQrCode('qr-anexo-01');
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // 5. 4-Stage Pipeline Interactive Selector
+    const pipelineData = [
+      {
+        title: 'Etapa 01 — Detecção Facial (Face Detection)',
+        text: 'O algoritmo varre o fluxo de vídeo das 40 mil câmeras para localizar padrões que correspondam a rostos humanos, isolando-os do fundo urbano. Em ambientes de baixa iluminação, movimento rápido ou ângulos desfavoráveis (comuns em vias públicas), a qualidade da captura já introduz ruído inicial antes mesmo da comparação biométrica.'
+      },
+      {
+        title: 'Etapa 02 — Alinhamento Geométrico (Face Alignment)',
+        text: 'A face detectada é recortada e padronizada em termos de escala, rotação e inclinação espacial, buscando alinhar olhos, nariz e boca a um modelo canônico. Distorções de perspectiva e sombras sobre peles retintas degradam a precisão geométrica nesta fase.'
+      },
+      {
+        title: 'Etapa 03 — Extração de Landmarks e Geração do Faceprint',
+        text: 'O sistema extrai pontos de referência da fisionomia (landmarks) e os converte em um vetor matemático único chamado faceprint — uma representação numérica comparável a uma impressão digital biométrica. Esse processo é protegido por segredo industrial (caixa-preta algorítmica).'
+      },
+      {
+        title: 'Etapa 04 — Cotejo Estatístico e Limiar de Confiança (Threshold)',
+        text: 'O faceprint capturado é comparado estatisticamente aos vetores armazenados na base de procurados (BNMP/polícia), gerando um escore de similaridade. Se o escore ultrapassar o threshold definido administrativamente (90% no 1º ciclo; 92% no 2º ciclo), dispara-se o alerta policial — sem preservação auditável do escore nem da imagem comparada.'
+      }
+    ];
+
+    function selectPipelineStep(idx) {
+      document.querySelectorAll('.pipeline-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'pipeline-btn text-left p-4 rounded-xl border border-cyberCyan bg-cyberCyan/10 transition';
+          btn.querySelector('div').className = 'font-mono text-xs text-cyberCyan font-bold';
+        } else {
+          btn.className = 'pipeline-btn text-left p-4 rounded-xl border border-slate-800 bg-panelLight/50 hover:border-slate-600 transition';
+          btn.querySelector('div').className = 'font-mono text-xs text-slate-400 font-bold';
+        }
+      });
+      const detail = document.getElementById('pipeline-detail');
+      detail.innerHTML = `<div class="font-mono text-xs text-cyberCyan font-bold mb-1">${pipelineData[idx].title}</div><p>${pipelineData[idx].text}</p>`;
+    }
+    selectPipelineStep(0);
+
+    // 6. Threshold Simulator
+    function updateThresholdSim(val) {
+      const num = parseInt(val, 10);
+      document.getElementById('threshold-val').textContent = num + '%';
+      const badge = document.getElementById('sim-badge');
+      const exp = document.getElementById('sim-explanation');
+
+      if (num < 90) {
+        badge.textContent = 'ZONA DE RISCO EXTREMO';
+        badge.className = 'font-mono text-xs px-2 py-0.5 rounded bg-cyberCrimson/20 text-cyberCrimson border border-cyberCrimson/50';
+        exp.innerHTML = `<p class="text-cyberCrimson font-semibold">Alta incidência de Falsos Positivos:</p><p>Limiar abaixo do padrão inicial do Smart Sampa (90%). Multiplica alertas errôneos e abordagens coercitivas de inocentes.</p>`;
+      } else if (num === 90) {
+        badge.textContent = '1º CICLO SMART SAMPA (NOV/24–MAI/25)';
+        badge.className = 'font-mono text-xs px-2 py-0.5 rounded bg-cyberAmber/20 text-cyberAmber border border-cyberAmber/50';
+        exp.innerHTML = `<p class="text-cyberAmber font-semibold">Histórico Oficial (21.310 câmeras):</p><p>Com threshold de 90%, o 1º ciclo registrou <strong>23 cidadãos conduzidos à delegacia e liberados</strong> por inconsistência de reconhecimento facial.</p>`;
+      } else if (num === 92) {
+        badge.textContent = '2º CICLO SMART SAMPA (MAI/25–NOV/25)';
+        badge.className = 'font-mono text-xs px-2 py-0.5 rounded bg-cyberCyan/15 text-cyberCyan border border-cyberCyan/40';
+        exp.innerHTML = `<p class="text-cyberCyan font-semibold">Histórico Oficial (40.000 câmeras):</p><p>Mesmo após a elevação unilateral para 92% (Portaria SMSU 45/2025), o 2º ciclo registrou <strong>36 novas conduções indevidas</strong> (totalizando 59), provando que subir o limiar não corrige o viés nem a base cadastral.</p>`;
+      } else if (num < 95) {
+        badge.textContent = 'CALIBRAÇÃO ADMINISTRATIVA';
+        badge.className = 'font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600';
+        exp.innerHTML = `<p class="text-white font-semibold">Redução parcial de alertas, persistência do viés:</p><p>Sem auditoria de paridade demográfica, um limiar único continua apresentando taxas de erro desproporcionais sobre pessoas negras e mulheres.</p>`;
+      } else {
+        badge.textContent = 'REFERÊNCIA ORIGINAL PL 4.356/25 (REMOVIDA)';
+        badge.className = 'font-mono text-xs px-2 py-0.5 rounded bg-cyberEmerald/15 text-cyberEmerald border border-cyberEmerald/40';
+        exp.innerHTML = `<p class="text-cyberEmerald font-semibold">Meta Original Suprimida na Câmara:</p><p>A redação original do PL 4.356/2025 exigia precisão mínima de <strong>95%</strong> e diferença máxima de <strong>5%</strong> entre grupos demográficos — parâmetros removidos no substitutivo de ago/2026.</p>`;
+      }
+    }
+    updateThresholdSim(92);
+
+    // 7. Table 2 Cycle Filter
+    function filterTableCycle(mode) {
+      ['all', 'c1', 'c2'].forEach(m => {
+        const btn = document.getElementById('filter-' + m);
+        btn.className = m === mode
+          ? 'px-3 py-1.5 rounded bg-cyberCyan text-obsidian font-semibold transition'
+          : 'px-3 py-1.5 rounded text-slate-400 hover:text-white transition';
+      });
+
+      const showC1 = mode === 'all' || mode === 'c1';
+      const showC2 = mode === 'all' || mode === 'c2';
+      const showTot = mode === 'all';
+
+      document.querySelectorAll('.col-c1').forEach(el => el.style.display = showC1 ? '' : 'none');
+      document.querySelectorAll('.col-c2').forEach(el => el.style.display = showC2 ? '' : 'none');
+      document.querySelectorAll('.col-tot').forEach(el => el.style.display = showTot ? '' : 'none');
+    }
+
+    // 8. STJ Tema 1258 Theses Interactive Display
+    const stjTeses = [
+      {
+        num: 'Tese 1 — Obrigatoriedade do Rito do Art. 226 do CPP',
+        rule: 'O reconhecimento fotográfico realizado na persecução penal deve observar obrigatoriamente as formalidades do art. 226 do Código de Processo Penal (alinhamento com pessoas semelhantes, presença do reconhecedor e lavratura de termo), sendo vedada sua utilização como lastro ou fundamento para condenação, prisão preventiva, recebimento de denúncia ou pronúncia.',
+        analogy: 'Aplicação ao Smart Sampa: O alerta algorítmico é uma identificação visual automatizada sem alinhamento nem termo formal; logo, não pode fundamentar prisão preventiva, denúncia ou condenação.'
+      },
+      {
+        num: 'Tese 2 — Semelhança Fenotípica no Alinhamento',
+        rule: 'Deverão ser alinhadas pessoas semelhantes ao lado do suspeito para a realização do reconhecimento pessoal; eventual discrepância acentuada entre as pessoas comparadas poderá esvaziar a confiabilidade probatória do reconhecimento feito nessas condições.',
+        analogy: 'Aplicação ao Smart Sampa: O sistema realiza cotejo 1:N contra bases enviesadas sem controle fenotípico, produzindo aberrações como a confusão entre um idoso negro de 80 anos e um foragido branco (Caso Francisco Ferreira).'
+      },
+      {
+        num: 'Tese 3 — Irrepetibilidade e Contaminação da Memória',
+        rule: 'O ato de reconhecimento é irrepetível, pois a exibição prévia irregular contamina a memória do reconhecedor e inviabiliza a renovação válida da diligência sob a aparência de novo procedimento formal.',
+        analogy: 'Aplicação ao Smart Sampa: A exibição da foto do alerta no terminal do agente condiciona irreversivelmente sua percepção no momento da abordagem — confirmando a hipótese central da irreversibilidade do erro.'
+      },
+      {
+        num: 'Tese 4 — Provas Independentes e Autônomas',
+        rule: 'As provas independentes e autônomas que não guardem nexo de causalidade com o reconhecimento viciado permanecem válidas, não sendo contaminadas pela nulidade do ato irregular.',
+        analogy: 'Aplicação ao Smart Sampa: Somente elementos probatórios colhidos sem nexo causal com o alerta algorítmico irregular subsistem no processo penal.'
+      },
+      {
+        num: 'Tese 5 — Insuficiência Isolada do Reconhecimento Irregular',
+        rule: 'A valoração judicial do reconhecimento depende de sua congruência com o conjunto probatório autônomo produzido nos autos, não podendo o ato irregular sustentar isoladamente decisão condenatória ou restritiva de liberdade.',
+        analogy: 'Aplicação ao Smart Sampa: A probabilidade estatística calculada por software proprietário jamais basta para restringir a liberdade individual (art. 5º, LVII, CF/88).'
+      },
+      {
+        num: 'Tese 6 — Dispensa Apenas para Pessoa Previamente Conhecida',
+        rule: 'Dispensa-se o procedimento formal do art. 226 do CPP quando o suspeito já era previamente conhecido do reconhecedor ou quando não houver dúvida razoável sobre sua identidade.',
+        analogy: 'Aplicação ao Smart Sampa: Na vigilância urbana massiva sobre milhões de transeuntes anônimos, não há conhecimento prévio, tornando indispensável o rigor formal.'
+      }
+    ];
+
+    function selectTese(idx) {
+      document.querySelectorAll('.tese-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-cyberCyan text-obsidian transition'
+          : 'tese-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-obsidian text-slate-400 border border-slate-700 hover:text-white transition';
+      });
+      const t = stjTeses[idx];
+      document.getElementById('tese-display').innerHTML = `
+        <div class="font-mono text-xs text-cyberCyan font-bold">${t.num}</div>
+        <p class="text-sm text-slate-200 leading-relaxed">${t.rule}</p>
+        <div class="pt-2 border-t border-slate-800 text-xs text-cyberAmber leading-relaxed">
+          <strong>Transposição Analógica (César Versatti, 2026):</strong> ${t.analogy}
+        </div>
+      `;
+    }
+    selectTese(0);
+
+    // 9. Interactive 7 Normative Benchmarks Checklist
+    const benchmarks = [
+      { id: 'a', label: '(a) Marco legal específico prévio', desc: 'Lei formal editada nos termos do art. 4º, § 1º da LGPD como condição de operação.' },
+      { id: 'b', label: '(b) Dupla verificação humana qualificada', desc: 'Agentes treinados com registro auditável do tempo e da decisão de validação.' },
+      { id: 'c', label: '(c) Vedação do alerta como prova autônoma', desc: 'Alinhamento integral às Teses 1 e 5 do Tema 1258 do STJ.' },
+      { id: 'd', label: '(d) Parâmetro numérico de precisão e equidade', desc: 'Limites máximos de falso positivo/negativo por grupo étnico, gênero e idade, auditados.' },
+      { id: 'e', label: '(e) RIPD material e público', desc: 'Relatório de Impacto à Proteção de Dados efetivo, superando o modelo autodeclaratório.' },
+      { id: 'f', label: '(f) Cadeia de custódia digital auditável', desc: 'Preservação do escore, versão do algoritmo, imagem de consulta e base comparada (arts. 158-A–F CPP).' },
+      { id: 'g', label: '(g) Responsabilização objetiva do Estado', desc: 'Art. 37, § 6º CF/88 sem excludente fundada em segredo industrial ou terceirização.' }
+    ];
+
+    function renderBenchmarks() {
+      const container = document.getElementById('benchmarks-list');
+      container.innerHTML = benchmarks.map(b => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian border border-slate-800 hover:border-cyberCyan/50 cursor-pointer transition">
+          <input type="checkbox" onchange="updateComplianceScore()" class="benchmark-cb mt-1 h-4 w-4 accent-cyan-400 rounded cursor-pointer" />
+          <div class="text-xs">
+            <div class="font-mono font-bold text-white">${b.label}</div>
+            <div class="text-slate-400 mt-0.5 leading-relaxed">${b.desc}</div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function updateComplianceScore() {
+      const checked = document.querySelectorAll('.benchmark-cb:checked').length;
+      const el = document.getElementById('compliance-score');
+      if (checked === 7) {
+        el.textContent = '7 / 7 (CONFORME À CF/88)';
+        el.className = 'text-lg font-bold text-cyberEmerald';
+      } else if (checked >= 4) {
+        el.textContent = `${checked} / 7 (PARCIAL / INSUFICIENTE)`;
+        el.className = 'text-lg font-bold text-cyberAmber';
+      } else {
+        el.textContent = `${checked} / 7 (INVÁLIDO)`;
+        el.className = 'text-lg font-bold text-cyberCrimson';
+      }
+    }
+    renderBenchmarks();
+
+    // 10. Searchable ABNT References
+    const referencesList = [
+      'ALMEIDA, E. C. Os grandes irmãos: o uso de tecnologias de reconhecimento facial para persecução penal. Revista Brasileira de Segurança Pública, São Paulo, v. 16, n. 2, p. 108-127, 2022.',
+      'ARAÚJO, M.; VESPA, T. Reconhecimento facial de SP confunde idoso com estuprador foragido. UOL, 13 abr. 2025.',
+      'BRASIL. [Constituição (1988)]. Constituição da República Federativa do Brasil de 1988. Brasília, DF: Presidência da República, 1988.',
+      'BRASIL. Decreto-Lei nº 3.689, de 3 de outubro de 1941. Código de Processo Penal. Brasília, DF: Presidência da República, 1941.',
+      'BRASIL. Lei nº 9.883, de 7 de dezembro de 1999. Institui o Sistema Brasileiro de Inteligência e cria a ABIN. Brasília, DF, 1999.',
+      'BRASIL. Decreto nº 8.793, de 29 de junho de 2016. Fixa a Política Nacional de Inteligência. Brasília, DF, 2016.',
+      'BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF, 2018.',
+      'BRASIL. Lei nº 13.964, de 24 de dezembro de 2019. Aperfeiçoa a legislação penal e processual penal (Pacote Anticrime). Brasília, DF, 2019.',
+      'BRASIL. Superior Tribunal de Justiça. Habeas Corpus nº 598.886/SC. Relator: Min. Rogerio Schietti Cruz. Sexta Turma. Julgado em 27 out. 2020.',
+      'BRASIL. Supremo Tribunal Federal. Ação Direta de Inconstitucionalidade nº 6387. Relatora: Min. Rosa Weber. Julgada em 7 maio 2020.',
+      'BRASIL. Emenda Constitucional nº 115, de 8 de fevereiro de 2022. Inclui a proteção de dados pessoais entre os direitos fundamentais.',
+      'BRASIL. Câmara dos Deputados. Projeto de Lei nº 1.828/2023. Autoriza câmeras de reconhecimento facial em transporte, vias e prédios públicos. Aprovado em 12 ago. 2026.',
+      'BRASIL. Câmara dos Deputados. Projeto de Lei nº 4.356/2025. Regras para IA no Sistema Único de Segurança Pública. Aprovado na CCTI em 20 ago. 2026.',
+      'BRASIL. Senado Federal. Projeto de Lei nº 2.338/2023. Dispõe sobre o uso da inteligência artificial. Aprovado pelo Senado em 10 dez. 2024.',
+      'BRASIL. Superior Tribunal de Justiça. Recursos Especiais nº 1.953.602/SP, 1.986.619/SP, 1.987.628/SP e 1.987.651/RS (Tema Repetitivo 1.258). Relator: Min. Reynaldo Soares da Fonseca. Terceira Seção. Julgado em 11 jun. 2025.',
+      'BRASIL. Supremo Tribunal Federal. Tema 1380 da Repercussão Geral. ARE nº 1.467.470. Repercussão geral reconhecida em 1º mar. 2025.',
+      'BUOLAMWINI, J.; GEBRU, T. Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification. Proceedings of Machine Learning Research, v. 81, p. 1-15, 2018.',
+      'CHINA. Personal Information Protection Law (PIPL). Pequim: Congresso Nacional do Povo, 2021.',
+      'DONEDA, D. A proteção de dados pessoais nas relações de consumo. São Paulo: Saraiva, 2019.',
+      'ESTADOS UNIDOS (Illinois). Biometric Information Privacy Act (BIPA). Springfield: Illinois General Assembly, 2008.',
+      'G1. Irmã de Ricardo Nunes é liberada da prisão após passar por audiência de custódia. G1, São Paulo, 16 jan. 2026a.',
+      'G1. Morador da Zona Sul de SP é detido 4 vezes por engano em 7 meses. G1, São Paulo, 26 mar. 2026b.',
+      'LAPIN; INSTITUTO DE REFERÊNCIA NEGRA PEREGUM; REDE LIBERDADE. Smart Sampa: transparência para quem? Transparência de quê? Nota técnica. São Paulo, fev. 2026.',
+      'LOPES JÚNIOR, A. Direito processual penal. 19. ed. São Paulo: Saraiva, 2022.',
+      'MENDES, G. F.; BRANCO, P. G. G. Curso de direito constitucional. 17. ed. São Paulo: Saraiva, 2022.',
+      'NÓBREGA, F. F. B.; ZAIDAN, J. V. S. Por um reconhecimento facial antidiscriminatório: o imperativo de assegurar bancos de rostos diversos e combater vieses. Revista CNJ, Brasília, DF, v. 7, n. 1, p. 41-56, 2023.',
+      'NUCCI, G. S. Manual de processo penal e execução penal. 18. ed. Rio de Janeiro: Forense, 2022.',
+      'PACELLI, E. Curso de processo penal. 27. ed. São Paulo: Atlas, 2023.',
+      'PORTO, V. B.; ROLIM, E. C. O reconhecimento facial e o viés algorítmico racista. Brazilian Journal of Development, Curitiba, v. 8, n. 5, p. 33349-33371, 2022.',
+      'SÃO PAULO (Município). Secretaria Municipal de Segurança Urbana. Relatório de Transparência: Programa Smart Sampa. Primeiro ciclo: 21 nov. 2024 a 21 maio 2025.',
+      'SÃO PAULO (Município). Secretaria Municipal de Segurança Urbana. Relatório de Transparência: Programa Smart Sampa. Segundo ciclo: 22 maio 2025 a 22 nov. 2025.',
+      'SÃO PAULO (Estado). Tribunal de Justiça. Ação Popular nº 1027876-45.2023.8.26.0053. 3ª Vara da Fazenda Pública. Juiz Luis Manuel Fonseca Pires. Decisão de 18 maio 2023.',
+      'SIQUEIRA, D. P.; PINTO, L. R. F.; PERA JUNIOR, E. J. Discriminação algorítmica: inteligência artificial, vieses humanos e algorítmicos e a proteção constitucional. Revista do Direito, Santa Cruz do Sul, n. 71, p. 79-95, 2024.',
+      'SOUZA, F.; SILVA, H. Após ser identificado por câmeras do Smart Sampa, morador da Zona Sul de SP é detido 4 vezes por engano em 7 meses. G1, São Paulo, 26 mar. 2026.',
+      'UNIÃO EUROPEIA. Regulamento (UE) 2024/1689 do Parlamento Europeu e do Conselho (EU AI Act). Bruxelas: União Europeia, 2024.',
+      'ZANATTA, R. A. F. Perfilização, discriminação e direitos: do Código de Defesa do Consumidor à Lei Geral de Proteção de Dados Pessoais. 2019.'
+    ];
+
+    function filterReferences(query) {
+      const q = query.toLowerCase().trim();
+      const filtered = referencesList.filter(r => r.toLowerCase().includes(q));
+      const container = document.getElementById('references-container');
+      container.innerHTML = filtered.length
+        ? filtered.map(r => `<div class="p-2.5 rounded-lg bg-obsidian/80 border border-slate-800/80">${r}</div>`).join('')
+        : `<div class="text-slate-500 font-mono text-xs">Nenhuma referência encontrada para "${query}".</div>`;
+    }
+    filterReferences('');
+
+    // 11. Full-Text Reader Modal Controls
+    function openReaderModal() {
+      document.getElementById('reader-modal').classList.remove('hidden');
+    }
+    function closeReaderModal() {
+      document.getElementById('reader-modal').classList.add('hidden');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReaderModal();
+    });
+  </script>
+</body>
+</html>
