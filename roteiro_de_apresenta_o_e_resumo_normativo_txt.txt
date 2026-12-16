@@ -1,0 +1,61 @@
+DEFESA ORAL - TRABALHO DE CONCLUSAO DE CURSO
+Roteiro de Apresentacao (10 Minutos)
+Autor: Cesar Versatti
+Artigo: A Validade Probatoria e os Riscos de Vies Algoritmico no Uso do Reconhecimento Facial pela Seguranca Publica
+
+================================================================================
+1. ABERTURA E RECORTE DA PESQUISA (~1 min)
+================================================================================
+Bom dia ou boa noite a todos os membros da banca, professores. Sou Cesar Versatti e apresento o artigo "A Validade Probatoria e os Riscos de Vies Algoritmico no Uso do Reconhecimento Facial pela Seguranca Publica", sob as oticas do Direito Constitucional, do Processo Penal e da protecao de dados pessoais.
+
+Entre 2024 e 2026, o reconhecimento facial consolidou-se na seguranca publica. No Programa Smart Sampa, em Sao Paulo, o sistema passou de 200 cameras iniciais para 40 mil cameras ativas em setembro de 2025, com custo mensal de R$ 9,8 milhoes (cerca de R$ 117,6 milhoes ao ano), sem regulamentacao especifica.
+
+================================================================================
+2. PROBLEMA DE PESQUISA E HIPOTESE (~1,5 min)
+================================================================================
+O problema central da pesquisa e: em que medida a arquitetura institucional do reconhecimento facial compromete a validade probatoria e as garantias processuais penais?
+
+A hipotese confirmada e que o alerta algoritmico atua como arquitetura de decisao automatizada que desloca o onus da prova ao cidadao, opera com threshold (limiar de similaridade) definido administrativamente, nao preserva registros auditaveis da cadeia de custodia e dilui a responsabilizacao estatal. O ponto critico nao e apenas a frequencia do erro, mas sua irreversibilidade quando ocorre.
+
+================================================================================
+3. FUNCIONAMENTO TECNICO, THRESHOLD, VIES E CADEIA DE CUSTODIA (~2,5 min)
+================================================================================
+O sistema opera em quatro etapas - deteccao, alinhamento, extracao de landmarks para gerar o faceprint e cotejo estatistico com escore de similaridade - e depende do threshold (limiar minimo de confianca), fixado administrativamente no Smart Sampa em 90% no 1o ciclo e elevado para 92% no 2o.
+
+Estudos como o Gender Shades e a literatura sobre discriminacao algoritmica apontam assimetria de desempenho entre grupos demograficos e concentracao em pessoas negras e territorios perifericos. O alerta passa a funcionar como confirmacao previa, sem observar o art. 226 do CPP (rito formal de reconhecimento pessoal) nem preservar registros auditaveis da cadeia de custodia da prova digital (arts. 158-A a 158-F do CPP - documentacao cronologica e rastreabilidade de vestigios e evidencias digitais), o que gera discussao sobre ilicitude (art. 157 do CPP - inadmissibilidade de provas ilicitas e derivadas; e art. 5o, LVI, da CF/88 - vedacao constitucional as provas ilicitas).
+
+================================================================================
+4. JURISPRUDENCIA (STJ E STF), LGPD E PROJETOS DE LEI (~2 min)
+================================================================================
+Na jurisprudencia, o Tema 1258 do STJ exige o rito do art. 226 do CPP (reconhecimento pessoal), aponta a irrepetibilidade de diligencias contaminadas e veda medidas restritivas apoiadas isoladamente em reconhecimento irregular - o que aplico analogicamente ao alerta algoritmico -, em dialogo com o Tema 1380 do STF, a ADI 6387 e a protecao de dados (art. 5o, LXXIX, da CF/88 - direito fundamental a protecao de dados pessoais, inclusive digitais -, pela EC no 115/2022, mesmo com a exclusao finalistica do art. 4o, III, da LGPD - exclusao da incidencia geral da LGPD para seguranca publica e persecucao penal).
+
+Entre os PLs no 2.338/2023, no 1.828/2023 e no 4.356/2025, destaca-se que o substitutivo do PL no 4.356/2025 retirou metas numericas de precisao e limites de diferenca de erro entre grupos demograficos, focando em supervisao humana sem parametros numericos de equidade.
+
+================================================================================
+5. ESTUDO DE CASO (SMART SAMPA) E RESPONSABILIDADE CIVIL DO ESTADO (~2 min)
+================================================================================
+Nos dois primeiros ciclos dos Relatorios de Transparencia do Smart Sampa, embora nao haja prisoes formalmente atribuidas a erro algoritmico, 59 cidadaos foram conduzidos a delegacia e liberados por inconsistencia no reconhecimento facial (23 no 1o ciclo e 36 no 2o), alem de 141 liberacoes por falta de baixa de mandado no BNMP e os casos de Francisco Ferreira da Silva, Ailton Alves de Sousa e Janaina Reis Miron, bem como a Acao Popular no 1027876-45.2023.8.26.0053.
+
+Pela responsabilidade civil objetiva do Estado (art. 37, § 6o, da CF/88 - dever de reparar danos causados por agentes publicos no exercicio da funcao, independentemente de culpa), a conducao indevida gera dever de reparacao, mas a reparacao posterior nao compensa integralmente a restricao da liberdade ou a contaminacao do ato.
+
+================================================================================
+6. CONCLUSAO E ENCERRAMENTO (~1 min)
+================================================================================
+Conclui-se que a validade probatoria do alerta biometrico exige quatro balizas: parametros normativos de desempenho e equidade por grupo demografico, cadeia de custodia auditavel e preservada, supervisao humana qualificada e transparencia ativa. Encerro aqui e fico a disposicao da banca. Muito obrigado.
+
+================================================================================
+TABELA DAS LEIS, ARTIGOS, PRECEDENTES E PROJETOS CITADOS
+================================================================================
+- CF/88 - Art. 1o, III: Dignidade da pessoa humana como fundamento do Estado Democratico de Direito, protegendo integridade, honra, imagem e liberdade individual.
+- CF/88 - Art. 5o, LIV, LV, LVI e LVII: Devido processo legal (LIV), contraditorio e ampla defesa (LV), inadmissibilidade das provas ilicitas (LVI) e presuncao de inocencia (LVII).
+- CF/88 - Art. 5o, LXXIX (EC no 115/2022): Eleva a protecao de dados pessoais, inclusive nos meios digitais, a direito fundamental autonomo.
+- CF/88 - Art. 37, § 6o: Responsabilidade civil objetiva do Estado pelos danos que seus agentes causarem a terceiros no exercicio da funcao, exigindo conduta, dano e nexo causal.
+- CPP - Art. 157: Determina a inadmissibilidade das provas ilicitas e das derivadas, impondo seu desentranhamento do processo.
+- CPP - Arts. 158-A a 158-F (Lei no 13.964/2019): Disciplinam a cadeia de custodia (inclusive de vestigios digitais), exigindo documentacao cronologica e rastreabilidade desde a origem ate o descarte.
+- CPP - Art. 226: Estabelece o procedimento formal para o reconhecimento de pessoas (comparacao com semelhantes, quando possivel, presenca e lavratura de termo).
+- Lei no 13.709/2018 (LGPD) - Art. 4o, III, § 1o, § 3o e Art. 32: Exclui da incidencia geral da LGPD o tratamento voltado a seguranca publica e persecucao penal, remetendo a regulacao especifica a lei propria e prevendo instrumentos de requisicao e relatorio de impacto.
+- Lei no 9.883/1999 e Decreto no 8.793/2016: Disciplinam a ABIN e a Politica Nacional de Inteligencia, distinguindo inteligencia de atividade investigativa e prisoes.
+- STJ - Tema 1258 e HC no 598.886/SC: Exigem a observancia do art. 226 do CPP no reconhecimento, apontam a irrepetibilidade de diligencias viciadas e vedam condenacoes ou restricoes de liberdade apoiadas isoladamente em reconhecimento irregular sem prova autonoma.
+- STF - Tema 1380 e ADI no 6387: Tema 1380 trata da repercussao geral sobre reconhecimento pessoal em desconformidade com o art. 226 do CPP; ADI no 6387 fixa parametros sobre privacidade, autodeterminacao informativa e proporcionalidade em dados publicos.
+- PLs no 2.338/2023, no 1.828/2023 e no 4.356/2025: Proposicoes sobre governanca de inteligencia artificial e reconhecimento facial/IA na seguranca publica; destaca-se a supressao, no substitutivo do PL no 4.356/2025, de metas numericas de precisao e limites de disparidade entre grupos demograficos.
+- Acao Popular no 1027876-45.2023.8.26.0053: Decisao da 3a Vara da Fazenda Publica de Sao Paulo que suspendeu provisoriamente o pregao do Smart Sampa diante de questionamentos ligados a LGPD, a Constituicao e a necessidade de regulacao e estudos previos.
